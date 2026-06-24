@@ -48,12 +48,18 @@ def factorial(n: int) -> int:
 def mean(numbers: List[Number]) -> float:
     if not numbers:
         raise ValueError("Cannot compute mean of an empty list")
+    for i, v in enumerate(numbers):
+        if not isinstance(v, (int, float)) or isinstance(v, bool):
+            raise TypeError(f"Expected numeric value at index {i}, got {type(v).__name__}")
     return sum(numbers) / len(numbers)
 
 
 def median(numbers: List[Number]) -> float:
     if not numbers:
         raise ValueError("Cannot compute median of an empty list")
+    for i, v in enumerate(numbers):
+        if not isinstance(v, (int, float)) or isinstance(v, bool):
+            raise TypeError(f"Expected numeric value at index {i}, got {type(v).__name__}")
     sorted_nums = sorted(numbers)
     n = len(sorted_nums)
     mid = n // 2

@@ -2,8 +2,11 @@
 
 import csv
 import json
+import logging
 import os
 from typing import Any, Dict, List, Optional
+
+logger = logging.getLogger(__name__)
 
 
 def read_text(filepath: str) -> str:
@@ -18,7 +21,14 @@ def write_text(filepath: str, content: str) -> None:
 
 def read_json(filepath: str) -> Any:
     with open(filepath, "r", encoding="utf-8") as f:
-        return json.load(f)
+        try:
+            return json.load(f)
+        except json.JSONDecodeError as e:
+            raise json.JSONDecodeError(
+                f"Failed to parse JSON from '{filepath}': {e.msg}",
+                e.doc,
+                e.pos,
+            ) from e
 
 
 def write_json(filepath: str, data: Any, indent: int = 2) -> None:
@@ -34,6 +44,7 @@ def read_csv(filepath: str) -> List[Dict[str, str]]:
 
 def write_csv(filepath: str, data: List[Dict[str, str]], fieldnames: Optional[List[str]] = None) -> None:
     if not data:
+        logger.warning("write_csv called with empty data; no file written to '%s'", filepath)
         return
     if fieldnames is None:
         fieldnames = list(data[0].keys())
@@ -54,12 +65,14 @@ def file_extension(filepath: str) -> str:
 
 
 def file_size(filepath: str) -> int:
+    if not os.path.exists(filepath):
+        raise FileNotFoundError(f"Cannot get size of non-existent file: '{filepath}'")
     return os.path.getsize(filepath)
 
 
 def list_files(directory: str, extension: Optional[str] = None) -> List[str]:
     if not os.path.isdir(directory):
-        raise FileNotFoundError(f"Directory not found: {directory}")
+        raise FileNotFoundError(f"Directory not found: '{directory}'")
     files = []
     for entry in os.listdir(directory):
         full_path = os.path.join(directory, entry)
